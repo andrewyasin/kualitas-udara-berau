@@ -24,7 +24,7 @@ Pengambilan, pengolahan, pemeriksaan mutu, penyebarluasan, dan evaluasi data kua
 | 2 | Rata-rata 24 jam (minimal 18 jam valid) | Sistem | Tiap jam | Konsentrasi |
 | 3 | Hitung ISPU dan kategori | Sistem | Tiap jam | ISPU |
 | 4 | Uji mutu; tolak bila kelengkapan < 75% | Sistem | Tiap jam | log_qa.csv |
-| 5 | Terbitkan ke GitHub, CKAN, dashboard | Sistem | Tiap jam | Data terbit |
+| 5 | Terbitkan ke GitHub dan dashboard, sinkronkan Google Sheets | Sistem | Tiap jam | Data terbit |
 | 6 | Periksa status pembaruan | Petugas | Tiap hari kerja | Catatan gangguan |
 | 7 | Cocokkan dengan pengukuran DLHK | Petugas + DLHK | Tiap ada pengukuran | pengukuran_dlhk.csv |
 | 8 | Susun laporan evaluasi | Petugas | Bulanan, paling lambat tanggal 10 | docs/evaluasi/ |
@@ -33,4 +33,4 @@ Pengambilan, pengolahan, pemeriksaan mutu, penyebarluasan, dan evaluasi data kua
 - API gagal: sistem mencoba 3 kali; data terakhir dipertahankan dan dashboard memberi peringatan setelah 3 jam.
 - Kategori Tidak Sehat atau lebih: petugas konfirmasi ke DLHK sebelum membuat siaran resmi.
 ## 7. Keamanan
-Kunci API CKAN disimpan di GitHub Secrets, tidak ditulis di kode.
+Portal Satu Data Berau hanya untuk pemeriksaan baca. Tidak ada pembaruan CKAN dari workflow. Batasi akses penyuntingan laporan dan spreadsheet kepada pengelola.
