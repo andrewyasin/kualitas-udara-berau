@@ -143,6 +143,43 @@ def gabung(path,rows,kunci):
     d={tuple(str(r[k]) for k in kunci):r for r in lama+rows}
     tulis_csv(path,[d[k] for k in sorted(d)])
 
+# Titik representatif dalam poligon asli dan sederhana untuk 8 centroid luar.
+# Pertahankan koordinat referensi asli di CSV sumber untuk audit.
+TITIK_DALAM = {
+  "64.03.03.2001": [
+    1.88276,
+    117.40113
+  ],
+  "64.03.07.2001": [
+    2.11981,
+    117.82701
+  ],
+  "64.03.07.2004": [
+    2.34935,
+    118.21586
+  ],
+  "64.03.11.2002": [
+    2.16149,
+    118.52744
+  ],
+  "64.03.11.2004": [
+    2.26774,
+    118.56509
+  ],
+  "64.03.12.2003": [
+    1.321,
+    118.37385
+  ],
+  "64.03.12.2004": [
+    1.30428,
+    118.41608
+  ],
+  "64.03.12.2006": [
+    1.51555,
+    118.90444
+  ]
+}
+
 def jalankan(base,now,fetch=unduh,selesai=None):
     log=base/"mutu/log_qa.csv"
     q=dict(jam_data=jam(now),waktu_proses="",status="GAGAL",alasan="",wilayah_valid="",kelengkapan_persen="",
@@ -152,6 +189,9 @@ def jalankan(base,now,fetch=unduh,selesai=None):
         q["duplikasi_kode"]=len(w)-len(set(x["kode"] for x in w))
         if not referensi(w):
             raise ValueError("Referensi wilayah")
+        for row in w:
+            if row["kode"] in TITIK_DALAM:
+                row["lat"],row["lng"]=map(str,TITIK_DALAM[row["kode"]])
         respons=fetch(w)
         desa,kec,kab,prak,m=proses(w,respons,now)
         q.update(m)
