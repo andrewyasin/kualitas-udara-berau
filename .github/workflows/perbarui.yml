@@ -1,0 +1,56 @@
+name: Udara Berau
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'tests/**', '.github/workflows/perbarui.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: udara-berau
+  cancel-in-progress: false
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -v
+      - id: data
+        continue-on-error: true
+        run: python src/ambil_data.py
+      - name: Rekap bulan sebelumnya
+        id: laporan
+        continue-on-error: true
+        run: python src/laporan_evaluasi.py
+      - name: Simpan log dan hasil yang lolos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/mutu/log_qa.csv
+          if [ "${{ steps.data.outcome }}" = success ]; then
+            git add data/terkini data/riwayat data/per_jam
+          fi
+          if [ -d docs/evaluasi ]; then git add docs/evaluasi; fi
+          if ! git diff --cached --quiet; then
+            git commit -m "Pembaruan udara Berau dan log mutu"
+            git push origin HEAD:main
+          fi
+      - name: Perbarui CKAN jika diaktifkan
+        if: steps.data.outcome == 'success'
+        env:
+          CKAN_API_KEY: ${{ secrets.CKAN_API_KEY }}
+          CKAN_RES_KAMPUNG: ${{ secrets.CKAN_RES_KAMPUNG }}
+          CKAN_RES_KECAMATAN: ${{ secrets.CKAN_RES_KECAMATAN }}
+          CKAN_RES_KABUPATEN: ${{ secrets.CKAN_RES_KABUPATEN }}
+          CKAN_RES_PRAKIRAAN: ${{ secrets.CKAN_RES_PRAKIRAAN }}
+        run: python src/kirim_ckan.py
+      - if: steps.data.outcome != 'success' || steps.laporan.outcome != 'success'
+        run: exit 1
+
