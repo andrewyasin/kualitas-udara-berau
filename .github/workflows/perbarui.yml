@@ -42,15 +42,7 @@ jobs:
             git commit -m "Pembaruan udara Berau dan log mutu"
             git push origin HEAD:main
           fi
-      - name: Perbarui CKAN jika diaktifkan
-        if: steps.data.outcome == 'success'
-        env:
-          CKAN_API_KEY: ${{ secrets.CKAN_API_KEY }}
-          CKAN_RES_KAMPUNG: ${{ secrets.CKAN_RES_KAMPUNG }}
-          CKAN_RES_KECAMATAN: ${{ secrets.CKAN_RES_KECAMATAN }}
-          CKAN_RES_KABUPATEN: ${{ secrets.CKAN_RES_KABUPATEN }}
-          CKAN_RES_PRAKIRAAN: ${{ secrets.CKAN_RES_PRAKIRAAN }}
-        run: python src/kirim_ckan.py
+      # Portal Satu Data Berau hanya untuk dibaca. Tidak ada pengiriman ke CKAN.
       - if: steps.data.outcome != 'success' || steps.laporan.outcome != 'success'
         run: exit 1
 
