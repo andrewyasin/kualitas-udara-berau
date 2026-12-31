@@ -1,2 +1,2 @@
 kode,kabupaten,waktu_wita,ispu,kategori,warna,parameter_kritis,saran,pm2_5_24j,pm10_24j,co_24j,no2_24j,so2_24j,o3_24j,sumber,wilayah_valid,jumlah_kampung_kelurahan,ispu_tertinggi
-64.03,Berau,2026-12-31T15:00,29,Baik,#1B9E4B,PM2.5,Aktivitas luar ruang dapat dilanjutkan bila kondisi setempat mendukung.,8.93,11.27,116.78,0.45,0.68,33.73,Model CAMS (Copernicus) via Open-Meteo,110,110,53
+64.03,Berau,2027-01-01T00:00,30,Baik,#1B9E4B,PM2.5,Aktivitas luar ruang dapat dilanjutkan bila kondisi setempat mendukung.,9.38,12.21,115.69,0.43,0.7,34.89,Model CAMS (Copernicus) via Open-Meteo,110,110,51
