@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '17 * * * *'
+    - cron: '47 * * * *' # Kesempatan kedua jika jadwal utama terlambat
 permissions:
   contents: write
 concurrency:
@@ -18,18 +19,31 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Cek publikasi jam berjalan (WITA)
+        id: cek
+        run: |
+          jam=$(TZ=Asia/Makassar date +%Y-%m-%dT%H:00)
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]] && grep -q "^${jam},[^,]*,LOLOS," data/mutu/log_qa.csv; then
+            echo "Jam $jam sudah terbit. Lewati pengambilan ulang."
+            echo "lewati=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-python@v5
+        if: steps.cek.outputs.lewati != 'true'
         with:
           python-version: '3.12'
-      - run: python -m unittest discover -s tests -v
+      - if: steps.cek.outputs.lewati != 'true'
+        run: python -m unittest discover -s tests -v
       - id: data
+        if: steps.cek.outputs.lewati != 'true'
         continue-on-error: true
         run: python src/ambil_data.py
       - name: Rekap bulan sebelumnya
         id: laporan
+        if: steps.cek.outputs.lewati != 'true'
         continue-on-error: true
         run: python src/laporan_evaluasi.py
       - name: Simpan log dan hasil yang lolos
+        if: steps.cek.outputs.lewati != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -43,6 +57,6 @@ jobs:
             git push origin HEAD:main
           fi
       # Portal Satu Data Berau hanya untuk dibaca. Tidak ada pengiriman ke CKAN.
-      - if: steps.data.outcome != 'success' || steps.laporan.outcome != 'success'
+      - if: steps.cek.outputs.lewati != 'true' && (steps.data.outcome != 'success' || steps.laporan.outcome != 'success')
         run: exit 1
 
